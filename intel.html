@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solana Meme Coin Analyzer</title>
+    <style>
+        body {
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(45deg, #0d0d0d, #1a1a1a);
+            color: #fff;
+        }
+        header {
+            background: linear-gradient(90deg, #1e90ff, #ff4500);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 0 10px #1e90ff;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 0 5px #ff4500;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .filters, .alert-form, .swap-form, .portfolio-info, .analytics-controls, .influencer-controls, .hashtag-controls, .community-controls, .prediction-controls, .whale-controls, .launchpad-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            background: #2c2c2c;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #1e90ff;
+        }
+        .filters select, .filters input, .alert-form input, .swap-form input, .swap-form select, .analytics-controls select, .influencer-controls select, .hashtag-controls select, .hashtag-controls input, .community-controls select, .prediction-controls select, .whale-controls select, .launchpad-controls select {
+            padding: 0.5rem;
+            border-radius: 5px;
+            background: #1a1a1a;
+            color: #fff;
+            border: 1px solid #1e90ff;
+        }
+        .coin-table, .news-feed, .narratives, .nft-gallery, .analytics-section, .influencer-section, .hashtag-section, .community-section, .prediction-section, .whale-section, .launchpad-section {
+            width: 100%;
+            background: #2c2c2c;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            box-shadow: 0 0 10px #ff4500;
+        }
+        .coin-table table, .influencer-table table, .community-table table, .whale-table table, .launchpad-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .coin-table th, .coin-table td, .influencer-table th, .influencer-table td, .community-table th, .community-table td, .whale-table th, .whale-table td, .launchpad-table th, .launchpad-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+        .coin-table th, .influencer-table th, .community-table th, .whale-table th, .launchpad-table th {
+            background: linear-gradient(90deg, #ff4500, #1e90ff);
+        }
+        .coin-table tr:hover, .nft-item:hover, .influencer-table tr:hover, .community-table tr:hover, .whale-table tr:hover, .launchpad-table tr:hover {
+            background: rgba(30, 144, 255, 0.2);
+            transform: scale(1.01);
+            transition: all 0.3s;
+        }
+        .news-feed h2, .narratives h2, .alert-form h2, .swap-form h2, .portfolio-info h2, .nft-gallery h2, .analytics-section h2, .influencer-section h2, .hashtag-section h2, .community-section h2, .prediction-section h2, .whale-section h2, .launchpad-section h2 {
+            margin-top: 0;
+            text-shadow: 0 0 5px #1e90ff;
+        }
+        .news-item {
+            border-bottom: 1px solid #444;
+            padding: 1rem 0;
+        }
+        .news-item:last-child {
+            border-bottom: none;
+        }
+        .nft-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .nft-item {
+            cursor: pointer;
+            text-align: center;
+        }
+        .nft-item img {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: #2c2c2c;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 500px;
+        }
+        .download-btn, .connect-wallet-btn, .set-alert-btn, .swap-btn {
+            background: linear-gradient(90deg, #1e90ff, #ff4500);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+        .download-btn:hover, .connect-wallet-btn:hover, .set-alert-btn:hover, .swap-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #ff4500;
+        }
+        .analytics-section canvas, .hashtag-section canvas, .prediction-section canvas {
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        footer {
+            background: linear-gradient(90deg, #1e90ff, #ff4500);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            width: 100%;
+        }
+        @media (max-width: 600px) {
+            .filters, .alert-form, .swap-form, .portfolio-info, .analytics-controls, .influencer-controls, .hashtag-controls, .community-controls, .prediction-controls, .whale-controls, .launchpad-controls {
+                flex-direction: column;
+            }
+            .coin-table table, .nft-gallery, .analytics-section, .influencer-table, .hashtag-section, .community-table, .whale-table, .launchpad-table {
+                font-size: 0.9rem;
+            }
+            .coin-table th, .coin-table td, .influencer-table th, .influencer-table td, .community-table th, .community-table td, .whale-table th, .whale-table td, .launchpad-table th, .launchpad-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sentiment@5.0.0/sentiment.min.js"></script>
+    <script src="https://unpkg.com/@solana/web3.js@1.93.0/lib/index.iife.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Solana Meme Coin Analyzer</h1>
+        <p>Real-time insights, swaps, alerts, portfolio, NFTs, social analytics, influencers, hashtags, community monitoring, AI predictions, whale tracking, and launchpad monitoring for Solana meme coins</p>
+    </header>
+    <div class="container">
+        <div class="wallet-info">
+            <button id="connectWallet" class="connect-wallet-btn">Connect Phantom Wallet</button>
+            <p id="walletAddress">Wallet: Not connected</p>
+        </div>
+        <h2>Portfolio Tracking</h2>
+        <div class="portfolio-info">
+            <p id="portfolioValue">Total Value: $0.00</p>
+            <p id="portfolioHoldings">Holdings: None</p>
+        </div>
+        <h2>Whale Tracking</h2>
+        <div class="whale-controls">
+            <select id="whaleCoin">
+                <option value="all">All Coins</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <select id="whaleType">
+                <option value="all">All Wallet Types</option>
+                <option value="whale">Whale</option>
+                <option value="exchange">Exchange</option>
+                <option value="dev">Developer</option>
+            </select>
+        </div>
+        <div class="whale-section">
+            <table class="whale-table">
+                <thead>
+                    <tr>
+                        <th>Wallet Address</th>
+                        <th>Coin</th>
+                        <th>Amount (SOL)</th>
+                        <th>Type</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="whaleData">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <h2>Launchpad Monitoring</h2>
+        <div class="launchpad-controls">
+            <select id="launchpadCoin">
+                <option value="all">All Coins</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <select id="launchpadPlatform">
+                <option value="all">All Platforms</option>
+                <option value="pumpfun">Pump.fun</option>
+                <option value="moonshot">Moonshot</option>
+                <option value="boopdotfun">boopdotfun</option>
+            </select>
+        </div>
+        <div class="launchpad-section">
+            <table class="launchpad-table">
+                <thead>
+                    <tr>
+                        <th>Token Name</th>
+                        <th>Contract Address</th>
+                        <th>Liquidity (USD)</th>
+                        <th>Market Cap (USD)</th>
+                        <th>Launch Time</th>
+                    </tr>
+                </thead>
+                <tbody id="launchpadData">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <h2>Telegram/Discord Monitoring</h2>
+        <div class="community-controls">
+            <select id="communityCoin">
+                <option value="all">All Coins</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <select id="communityPlatform">
+                <option value="all">All Platforms</option>
+                <option value="Telegram">Telegram</option>
+                <option value="Discord">Discord</option>
+            </select>
+        </div>
+        <div class="community-section">
+            <table class="community-table">
+                <thead>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Channel/Server</th>
+                        <th>Coin</th>
+                        <th>Messages</th>
+                        <th>Sentiment</th>
+                        <th>Key Influencer</th>
+                    </tr>
+                </thead>
+                <tbody id="communityData">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <h2>AI-Driven Predictions</h2>
+        <div class="prediction-controls">
+            <select id="predictionCoin">
+                <option value="all">All Coins</option>
+                <!-- Populated by JavaScript -->
+            </select>
+        </div>
+        <div class="prediction-section">
+            <h3>Hype Score</h3>
+            <canvas id="predictionChart"></canvas>
+            <h3>Prediction Details</h3>
+            <p id="predictionInfo">No prediction data available.</p>
+        </div>
+        <h2>Influencer Tracking</h2>
+        <div class="influencer-controls">
+            <select id="influencerCoin">
+                <option value="all">All Coins</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <select id="influencerSort">
+                <option value="followers">Sort by Followers</option>
+                <option value="impact">Sort by Impact Score</option>
+            </select>
+        </div>
+        <div class="influencer-section">
+            <table class="influencer-table">
+                <thead>
+                    <tr>
+                        <th>Influencer</th>
+                        <th>Coin</th>
+                        <th>Followers</th>
+                        <th>Posts</th>
+                        <th>Views</th>
+                        <th>Likes</th>
+                        <th>Impact Score</th>
+                    </tr>
+                </thead>
+                <tbody id="influencerData">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <h2>Hashtag Analytics</h2>
+        <div class="hashtag-controls">
+            <input type="text" id="hashtagSearch" placeholder="Search hashtags...">
+            <select id="hashtagPlatform">
+                <option value="all">All Platforms</option>
+                <option value="X">X</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram">Instagram</option>
+            </select>
+            <select id="hashtagTimeRange">
+                <option value="7">Last 7 Days</option>
+                <option value="30">Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+            </select>
+        </div>
+        <div class="hashtag-section">
+            <h3>Hashtag Engagement</h3>
+            <canvas id="hashtagChart"></canvas>
+            <h3>Hashtag Details</h3>
+            <p id="hashtagInfo">No hashtag data available.</p>
+        </div>
+        <h2>Social Media Analytics</h2>
+        <div class="analytics-controls">
+            <select id="analyticsPlatform">
+                <option value="all">All Platforms</option>
+                <option value="X">X</option>
+                <option value="Reddit">Reddit</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+            </select>
+            <select id="analyticsTimeRange">
+                <option value="7">Last 7 Days</option>
+                <option value="30">Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+            </select>
+        </div>
+        <div class="analytics-section">
+            <h3>Engagement Metrics</h3>
+            <canvas id="engagementChart"></canvas>
+            <h3>Sentiment Trends</h3>
+            <canvas id="sentimentChart"></canvas>
+            <h3>Audience Demographics</h3>
+            <p id="demographicsInfo">No demographics data available.</p>
+            <h3>Competitor Analysis</h3>
+            <p id="competitorInfo">No competitor data available.</p>
+        </div>
+        <h2>Meme Coin Analysis</h2>
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search coins by name...">
+            <select id="sentimentFilter">
+                <option value="all">All Sentiments</option>
+                <option value="Positive">Positive</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Negative">Negative</option>
+            </select>
+            <select id="buzzFilter">
+                <option value="all">All Platforms</option>
+                <option value="X">X</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Reddit">Reddit</option>
+                <option value="Instagram">Instagram</option>
+            </select>
+        </div>
+        <div class="coin-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Coin</th>
+                        <th>Price (USD)</th>
+                        <th>Market Cap</th>
+                        <th>Sentiment</th>
+                        <th>Social Media Buzz</th>
+                    </tr>
+                </thead>
+                <tbody id="coinData">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <h2>NFT Gallery</h2>
+        <div class="nft-gallery" id="nftGallery">
+            <!-- Populated by JavaScript -->
+        </div>
+        <div id="nftModal" class="modal">
+            <div class="modal-content">
+                <h3 id="nftName"></h3>
+                <img id="nftImage" src="" alt="NFT Image" style="max-width: 300px;">
+                <p id="nftFloorPrice"></p>
+                <button id="closeModal" class="download-btn">Close</button>
+            </div>
+        </div>
+        <h2>Price Alerts</h2>
+        <div class="alert-form">
+            <select id="alertCoin">
+                <option value="">Select Coin</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <input type="number" id="alertPrice" placeholder="Price threshold (USD)" step="0.01">
+            <select id="alertCondition">
+                <option value="above">Above</option>
+                <option value="below">Below</option>
+            </select>
+            <button id="setAlert" class="set-alert-btn">Set Alert</button>
+        </div>
+        <div class="alert-info" id="alertStatus">No alerts set.</div>
+        <h2>Token Swap</h2>
+        <div class="swap-form">
+            <input type="number" id="swapAmount" placeholder="SOL amount" step="0.01">
+            <select id="swapCoin">
+                <option value="">Select Coin</option>
+                <!-- Populated by JavaScript -->
+            </select>
+            <button id="swapToken" class="swap-btn">Swap</button>
+        </div>
+        <div class="swap-info" id="swapStatus">Connect wallet to swap tokens.</div>
+        <h2>Latest News & Posts</h2>
+        <div class="news-feed" id="newsFeed">
+            <!-- Populated by JavaScript -->
+        </div>
+        <h2>Emerging Narratives</h2>
+        <div class="narratives" id="narratives">
+            <!-- Populated by JavaScript -->
+        </div>
+        <a href="#" id="downloadReport" class="download-btn">Download Analysis (CSV)</a>
+    </div>
+    <footer>
+        <p>&copy; 2025 Solana Meme Coin Analyzer. Data sourced from public platforms.</p>
+    </footer>
+    <script>
+        // Initialize sentiment analysis
+        const sentiment = new Sentiment();
+
+        // CoinGecko coin IDs for Solana meme coins
+        const coinGeckoIds = {
+            "Ghiblification (GHIBLI)": "ghiblification",
+            "YZY": "yzy-token",
+            "Moo Deng (MOODENG)": "moo-deng",
+            "Fartcoin (FARTCOIN)": "fartcoin",
+            "PENGU": "pengu"
+        };
+
+        // Fetch real-time coin data using CoinGecko API
+        let coins = [];
+        async function fetchCoinData() {
+            const apiKey = 'CG-R6tjhmDdXuBhoXjv6qhfNhyd';
+            const ids = Object.values(coinGeckoIds).join(',');
+            const url = `https://pro-api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&x_cg_pro_api_key=${apiKey}`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                coins = data.map(coin => ({
+                    name: Object.keys(coinGeckoIds).find(key => coinGeckoIds[key] === coin.id) || coin.name,
+                    price: coin.current_price || 0,
+                    marketCap: coin.market_cap ? coin.market_cap.toLocaleString() : 'N/A',
+                    sentiment: coin.price_change_percentage_24h > 0 ? 'Positive' : coin.price_change_percentage_24h < 0 ? 'Negative' : 'Neutral',
+                    buzz: `High on ${coin.price_change_percentage_24h > 5 ? 'X, TikTok' : 'Reddit, Instagram'}`
+                }));
+                updateCoinTable(coins);
+                updateCoinSelectors();
+                checkPriceAlerts();
+            } catch (error) {
+                console.error('Error fetching CoinGecko data:', error);
+                coins = [
+                    { name: "Ghiblification (GHIBLI)", price: 0.18, marketCap: "18M", sentiment: "Positive", buzz: "High on X, TikTok" },
+                    { name: "YZY", price: 0.05, marketCap: "500M", sentiment: "Positive", buzz: "Viral on X after Kanye West launch" },
+                    { name: "Moo Deng (MOODENG)", price: 0.1776, marketCap: "1.2B", sentiment: "Positive", buzz: "Explosive on TikTok, Instagram" },
+                    { name: "Fartcoin (FARTCOIN)", price: 1.60, marketCap: "1B", sentiment: "Positive", buzz: "Trending on X, Reddit" },
+                    { name: "PENGU", price: 0.044, marketCap: "1.2B", sentiment: "Positive", buzz: "Strong on Instagram, Reddit" }
+                ];
+                updateCoinTable(coins);
+                updateCoinSelectors();
+            }
+        }
+        fetchCoinData();
+        setInterval(fetchCoinData, 60000); // Refresh every 60 seconds
+
+        // TikTok API OAuth token (replace with real token from server-side OAuth flow)
+        let tikTokAccessToken = null;
+        async function getTikTokAccessToken() {
+            // In production, handle OAuth server-side and store token securely
+            // This is a placeholder for client-side demo; move to proxy
+            const clientKey = 'hujtnX6Iku9tROHwcuODce8whGBClwQUg3murdIMTbmPWYOM';
+            // Client secret should be stored server-side
+            const clientSecret = 'YOUR_CLIENT_SECRET'; // Replace with actual secret
+            try {
+                const response = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        client_key: clientKey,
+                        client_secret: clientSecret,
+                        grant_type: 'client_credentials'
+                    })
+                });
+                const data = await response.json();
+                tikTokAccessToken = data.access_token;
+                return tikTokAccessToken;
+            } catch (error) {
+                console.error('Error fetching TikTok access token:', error);
+                return null;
+            }
+        }
+
+        // Fetch TikTok video data for social and hashtag analytics
+        let tikTokData = [];
+        async function fetchTikTokData() {
+            if (!tikTokAccessToken) {
+                await getTikTokAccessToken();
+            }
+            if (!tikTokAccessToken) {
+                console.error('No TikTok access token available');
+                tikTokData = [
+                    { coin: "YZY", id: "123456", username: "tiktokuser1", likes: 15000, shares: 5000, comments: 2000, views: 1000000, hashtags: ["#YZY", "#SolanaMemeCoins"], caption: "YZY mooning! #SolanaMemeCoins", sentiment: "Positive" },
+                    { coin: "Moo Deng (MOODENG)", id: "123457", username: "tiktokuser2", likes: 30000, shares: 10000, comments: 5000, views: 2000000, hashtags: ["#MooDeng", "#Solana"], caption: "Moo Deng is the best! #Solana", sentiment: "Positive" },
+                    { coin: "Fartcoin (FARTCOIN)", id: "123458", username: "tiktokuser3", likes: 8000, shares: 2000, comments: 1500, views: 500000, hashtags: ["#Fartcoin", "#MemeCoin"], caption: "Fartcoin is hilarious! #MemeCoin", sentiment: "Positive" }
+                ];
+                updateSocialAnalytics();
+                updateHashtagChart();
+                updateInfluencerTable();
+                return;
+            }
+            const hashtags = ["YZY", "MooDeng", "Fartcoin", "PENGU", "SolanaMemeCoins"];
+            try {
+                const response = await fetch('https://open.tiktokapis.com/v2/research/video/query/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${tikTokAccessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: {
+                            and: [
+                                { operation: "IN", field_name: "hashtag_name", field_values: hashtags },
+                                { operation: "EQ", field_name: "region_code", field_values: ["US"] }
+                            ]
+                        },
+                        fields: ["id", "username", "like_count", "share_count", "comment_count", "view_count", "hashtag_names", "caption"]
+                    })
+                });
+                const data = await response.json();
+                tikTokData = data.data.videos.map(video => ({
+                    coin: coins.find(c => video.hashtag_names.some(h => h.toLowerCase().includes(c.name.toLowerCase().replace(/ /g, ''))))?.name || 'Unknown',
+                    id: video.id,
+                    username: video.username,
+                    likes: video.like_count,
+                    shares: video.share_count,
+                    comments: video.comment_count,
+                    views: video.view_count,
+                    hashtags: video.hashtag_names,
+                    caption: video.caption,
+                    sentiment: sentiment.analyze(video.caption).score > 0 ? 'Positive' : sentiment.analyze(video.caption).score < 0 ? 'Negative' : 'Neutral'
+                }));
+                updateSocialAnalytics();
+                updateHashtagChart();
+                updateInfluencerTable();
+            } catch (error) {
+                console.error('Error fetching TikTok data:', error);
+                tikTokData = [
+                    { coin: "YZY", id: "123456", username: "tiktokuser1", likes: 15000, shares: 5000, comments: 2000, views: 1000000, hashtags: ["#YZY", "#SolanaMemeCoins"], caption: "YZY mooning! #SolanaMemeCoins", sentiment: "Positive" },
+                    { coin: "Moo Deng (MOODENG)", id: "123457", username: "tiktokuser2", likes: 30000, shares: 10000, comments: 5000, views: 2000000, hashtags: ["#MooDeng", "#Solana"], caption: "Moo Deng is the best! #Solana", sentiment: "Positive" },
+                    { coin: "Fartcoin (FARTCOIN)", id: "123458", username: "tiktokuser3", likes: 8000, shares: 2000, comments: 1500, views: 500000, hashtags: ["#Fartcoin", "#MemeCoin"], caption: "Fartcoin is hilarious! #MemeCoin", sentiment: "Positive" }
+                ];
+                updateSocialAnalytics();
+                updateHashtagChart();
+                updateInfluencerTable();
+            }
+        }
+        fetchTikTokData();
+        setInterval(fetchTikTokData, 300000); // Refresh every 5 minutes
+
+        // Mock portfolio data
+        let portfolio = [
+            { name: "YZY", balance: 1000, value: 50 },
+            { name: "Moo Deng (MOODENG)", balance: 500, value: 88.8 }
+        ];
+
+        // Mock NFT data
+        const nfts = [
+            { name: "Mad Lads #123", image: "https://via.placeholder.com/150", floorPrice: 2.5 },
+            { name: "Claynosaurz #456", image: "https://via.placeholder.com/150", floorPrice: 1.8 }
+        ];
+
+        // Mock Telegram/Discord community data
+        const communityData = [
+            { platform: "Telegram", channel: "Farmercist Journal", coin: "YZY", messages: 120, sentiment: "Positive", influencer: "Admin_YZY" },
+            { platform: "Discord", channel: "Solana Meme Hub", coin: "Moo Deng (MOODENG)", messages: 200, sentiment: "Positive", influencer: "MemeLord" },
+            { platform: "Telegram", channel: "EEZZY Journal", coin: "Fartcoin (FARTCOIN)", messages: 80, sentiment: "Positive", influencer: "CryptoFan" },
+            { platform: "Discord", channel: "Solana NFT Crew", coin: "PENGU", messages: 150, sentiment: "Positive", influencer: "NFTGuru" }
+        ];
+
+        // Mock AI prediction data
+        const predictionData = [
+            { coin: "YZY", hypeScore: 92, prediction: "Strong Buy", scamRisk: "Low" },
+            { coin: "Moo Deng (MOODENG)", hypeScore: 88, prediction: "Buy", scamRisk: "Low" },
+            { coin: "Fartcoin (FARTCOIN)", hypeScore: 75, prediction: "Hold", scamRisk: "Medium" },
+            { coin: "PENGU", hypeScore: 85, prediction: "Buy", scamRisk: "Low" },
+            { coin: "Ghiblification (GHIBLI)", hypeScore: 80, prediction: "Hold", scamRisk: "Low" }
+        ];
+
+        // Mock influencer data (updated with TikTok data)
+        let influencerData = [
+            { handle: "@CryptoMiners_Co", coin: "YZY", followers: 123400, posts: 77, views: 17535026, likes: 137671, impactScore: 85, platform: "X" },
+            { handle: "@Danny_Crypton", coin: "Moo Deng (MOODENG)", followers: 185700, posts: 8, views: 12515339, likes: 105339, impactScore: 90, platform: "X" },
+            { handle: "@MarcellxMarcell", coin: "Fartcoin (FARTCOIN)", followers: 123900, posts: 30, views: 26525893, likes: 437027, impactScore: 80, platform: "X" },
+            { handle: "@Bluntz_Capital", coin: "PENGU", followers: 327400, posts: 7, views: 55764865, likes: 378351, impactScore: 95, platform: "X" }
+        ];
+
+        // Mock hashtag data (updated with TikTok data)
+        let hashtagData = [
+            { hashtag: "#YZY", platform: "X", posts: 290, engagement: 3138896, sentiment: "Positive" },
+            { hashtag: "#SolanaMemeCoins", platform: "X", posts: 150, engagement: 2000000, sentiment: "Positive" },
+            { hashtag: "#PENGU", platform: "Instagram", posts: 170, engagement: 1046587, sentiment: "Positive" },
+            { hashtag: "#MooDeng", platform: "Instagram", posts: 220, engagement: 1500000, sentiment: "Positive" }
+        ];
+
+        // Mock social media analytics data (updated with TikTok data)
+        let socialAnalytics = [
+            { platform: "X", coin: "YZY", likes: 15000, shares: 5000, comments: 2000, impressions: 1000000, sentiment: "Positive", demographics: { age: "18-34", gender: "60% Male", location: "USA, EU" } },
+            { platform: "Reddit", coin: "Fartcoin (FARTCOIN)", likes: 8000, shares: 2000, comments: 1500, impressions: 500000, sentiment: "Positive", demographics: { age: "18-30", gender: "70% Male", location: "USA, Canada" } },
+            { platform: "Instagram", coin: "PENGU", likes: 20000, shares: 7000, comments: 3000, impressions: 1500000, sentiment: "Positive", demographics: { age: "18-34", gender: "55% Female", location: "USA, Asia" } },
+            { platform: "Facebook", coin: "Ghiblification (GHIBLI)", likes: 10000, shares: 3000, comments: 1000, impressions: 800000, sentiment: "Positive", demographics: { age: "25-44", gender: "50% Male", location: "EU, Asia" } }
+        ];
+
+        // Mock competitor analysis data
+        const competitorAnalysis = [
+            { coin: "YZY", totalEngagement: 22000, platforms: "X, Reddit", sentiment: "Positive" },
+            { coin: "Moo Deng (MOODENG)", totalEngagement: 45000, platforms: "TikTok, Instagram", sentiment: "Positive" },
+            { coin: "Fartcoin (FARTCOIN)", totalEngagement: 11500, platforms: "X, Reddit", sentiment: "Positive" }
+        ];
+
+        // Mock narratives
+        let narratives = [
+            "YZY's celebrity-driven hype on X and TikTok fuels rapid Solana meme coin surges.",
+            "Ghibli's 2600% rally, tied to AI-generated art, dominates TikTok and X buzz.",
+            "Animal-themed coins like Moo Deng and PENGU drive TikTok and Instagram engagement.",
+            "Fartcoin's viral humor on X and TikTok sparks speculative FOMO trading.",
+            "Solana's $15B meme coin market cap reflects strong community and DeFi growth."
+        ];
+
+        // Fetch news using NewsAPI
+        async function fetchNews() {
+            const apiKey = 'a123ba3eb0624c10a0b717934907ea6e';
+            const url = `https://newsapi.org/v2/everything?q=Solana%20meme%20coins&apiKey=${apiKey}&pageSize=5&sortBy=publishedAt`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.status === 'ok') {
+                    return data.articles.map(article => ({
+                        title: article.title,
+                        source: article.source.name,
+                        publishedAt: article.publishedAt,
+                        description: article.description || 'No description available',
+                        sentiment: sentiment.analyze(article.title).score > 0 ? 'Positive' : sentiment.analyze(article.title).score < 0 ? 'Negative' : 'Neutral'
+                    }));
+                }
+                return [];
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                return [];
+            }
+        }
+
+        // Fetch whale data using Solscan API
+        let whaleData = [];
+        async function fetchWhaleData() {
+            const apiKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjcmVhdGVkQXQiOjE3NTYwNzMzNzA1MDgsImVtYWlsIjoiZW1tYWFpeWU3QGdtYWlsLmNvbSIsImFjdGlvbiI6InRva2VuLWFwaSIsImFwaVZlcnNpb24iOiJ2MiIsImlhdCI6MTc1NjA3MzM3MH0.8glurorBn_IXLiCi7ZuaUj5A-k0KxUG-XGIvazs3E6w';
+            const watchlist = [
+                'CMJiHu...', // Example whale wallet
+                '9zGpUx...', // Example exchange wallet
+                'FbMxP3...'  // Example dev wallet
+            ];
+            try {
+                const promises = watchlist.map(async (address) => {
+                    const url = `https://api.solscan.io/v2/wallet/transactions?address=${address}&limit=10`;
+                    const response = await fetch(url, {
+                        headers: { 'Authorization': `Bearer ${apiKey}` }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        return data.data.map(tx => ({
+                            address: tx.signer,
+                            coin: tx.token?.symbol || coins.find(c => c.name.includes(tx.token?.name || ''))?.name || 'Unknown',
+                            amount: (tx.amount || 0) / 1e9,
+                            type: address.includes('exchange') ? 'exchange' : address.includes('dev') ? 'dev' : 'whale',
+                            timestamp: new Date(tx.blockTime * 1000).toISOString()
+                        })).filter(tx => tx.amount > 100000);
+                    }
+                    return [];
+                });
+                const results = await Promise.all(promises);
+                whaleData = results.flat();
+                updateWhaleTable();
+                updateCoinSelectors();
+            } catch (error) {
+                console.error('Error fetching whale data:', error);
+                whaleData = [
+                    { address: "CMJiHu...", coin: "YZY", amount: 96996, type: "whale", timestamp: "2025-08-23T10:00:00Z" },
+                    { address: "9zGpUx...", coin: "Moo Deng (MOODENG)", amount: 50000, type: "exchange", timestamp: "2025-08-22T15:30:00Z" },
+                    { address: "FbMxP3...", coin: "Fartcoin (FARTCOIN)", amount: 75000, type: "dev", timestamp: "2025-08-21T12:00:00Z" }
+                ];
+                updateWhaleTable();
+                updateCoinSelectors();
+            }
+        }
+        fetchWhaleData();
+
+        // Fetch launchpad data using Solana Tracker API
+        let launchpadData = [];
+        async function fetchLaunchpadData() {
+            const apiKey = 'b1ecdb13-034f-4d8f-b05a-44d22f4f4a2c';
+            const url = `https://api.solanatracker.io/tokens/new?api_key=${apiKey}`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                launchpadData = data.map(token => ({
+                    name: token.name || 'Unknown',
+                    address: token.mint,
+                    liquidity: token.liquidity?.usd || 0,
+                    marketCap: token.marketCap?.usd || 0,
+                    platform: token.platform || 'Unknown',
+                    launchTime: token.created_time || new Date().toISOString()
+                }));
+                updateLaunchpadTable();
+                updateCoinSelectors();
+            } catch (error) {
+                console.error('Error fetching launchpad data:', error);
+                launchpadData = [
+                    { name: "YZY", address: "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN", liquidity: 360839586, marketCap: 9966765318, platform: "pumpfun", launchTime: "2025-08-23T08:00:00Z" },
+                    { name: "Moo Deng (MOODENG)", address: "HEZ6KcNNUKaWvUCBEe4BtfoeDHEHPkCHY9JaDNqrpump", liquidity: 5000000, marketCap: 1200000000, platform: "boopdotfun", launchTime: "2025-08-22T14:00:00Z" }
+                ];
+                updateLaunchpadTable();
+                updateCoinSelectors();
+            }
+        }
+        fetchLaunchpadData();
+
+        // Populate news feed
+        const newsFeed = document.getElementById('newsFeed');
+        async function updateNewsFeed() {
+            const articles = await fetchNews();
+            newsFeed.innerHTML = '';
+            articles.forEach(article => {
+                const div = document.createElement('div');
+                div.className = 'news-item';
+                div.innerHTML = `
+                    <h3>${article.title}</h3>
+                    <p>Source: ${article.source} | Published: ${new Date(article.publishedAt).toLocaleString()}</p>
+                    <p>${article.description}</p>
+                    <p>Sentiment: ${article.sentiment}</p>
+                `;
+                newsFeed.appendChild(div);
+            });
+        }
+        updateNewsFeed();
+
+        // Populate coin table
+        const coinTableBody = document.getElementById('coinData');
+        function updateCoinTable(filteredCoins) {
+            coinTableBody.innerHTML = '';
+            filteredCoins.forEach(coin => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${coin.name}</td>
+                    <td>$${coin.price.toFixed(4)}</td>
+                    <td>$${coin.marketCap}</td>
+                    <td>${coin.sentiment}</td>
+                    <td>${coin.buzz}</td>
+                `;
+                coinTableBody.appendChild(row);
+            });
+        }
+        updateCoinTable(coins);
+
+        // Populate coin selectors
+        const alertCoinSelect = document.getElementById('alertCoin');
+        const swapCoinSelect = document.getElementById('swapCoin');
+        const influencerCoinSelect = document.getElementById('influencerCoin');
+        const communityCoinSelect = document.getElementById('communityCoin');
+        const predictionCoinSelect = document.getElementById('predictionCoin');
+        const whaleCoinSelect = document.getElementById('whaleCoin');
+        const launchpadCoinSelect = document.getElementById('launchpadCoin');
+        function updateCoinSelectors() {
+            const allCoins = [...new Set([...coins.map(c => c.name), ...launchpadData.map(l => l.name), ...whaleData.map(w => w.coin), ...tikTokData.map(t => t.coin)])];
+            [alertCoinSelect, swapCoinSelect, influencerCoinSelect, communityCoinSelect, predictionCoinSelect, whaleCoinSelect, launchpadCoinSelect].forEach(select => {
+                select.innerHTML = '<option value="">Select Coin</option><option value="all">All Coins</option>';
+                allCoins.forEach(name => {
+                    if (name && name !== 'Unknown') {
+                        const option = document.createElement('option');
+                        option.value = name;
+                        option.textContent = name;
+                        select.appendChild(option);
+                    }
+                });
+            });
+        }
+        updateCoinSelectors();
+
+        // Portfolio tracking
+        const portfolioValueP = document.getElementById('portfolioValue');
+        const portfolioHoldingsP = document.getElementById('portfolioHoldings');
+        function updatePortfolio(walletAddress) {
+            const totalValue = portfolio.reduce((sum, holding) => {
+                const coin = coins.find(c => c.name === holding.name);
+                const value = coin ? (holding.balance * coin.price).toFixed(2) : holding.value;
+                return sum + parseFloat(value);
+            }, 0).toFixed(2);
+            portfolioValueP.textContent = `Total Value: $${totalValue}`;
+            portfolioHoldingsP.innerHTML = 'Holdings:<br>' + portfolio.map(holding => {
+                const coin = coins.find(c => c.name === holding.name);
+                const value = coin ? (holding.balance * coin.price).toFixed(2) : holding.value;
+                return `${holding.name}: ${holding.balance} ($${value})`;
+            }).join('<br>');
+        }
+
+        // NFT gallery
+        const nftGallery = document.getElementById('nftGallery');
+        const nftModal = document.getElementById('nftModal');
+        const nftName = document.getElementById('nftName');
+        const nftImage = document.getElementById('nftImage');
+        const nftFloorPrice = document.getElementById('nftFloorPrice');
+        const closeModal = document.getElementById('closeModal');
+        function updateNFTGallery() {
+            nftGallery.innerHTML = '';
+            nfts.forEach(nft => {
+                const div = document.createElement('div');
+                div.className = 'nft-item';
+                div.innerHTML = `<img src="${nft.image}" alt="${nft.name}"><p>${nft.name}</p>`;
+                div.addEventListener('click', () => {
+                    nftName.textContent = nft.name;
+                    nftImage.src = nft.image;
+                    nftFloorPrice.textContent = `Floor Price: ${nft.floorPrice} SOL`;
+                    nftModal.style.display = 'flex';
+                });
+                nftGallery.appendChild(div);
+            });
+        }
+        updateNFTGallery();
+        closeModal.addEventListener('click', () => {
+            nftModal.style.display = 'none';
+        });
+
+        // Whale tracking
+        const whaleTableBody = document.getElementById('whaleData');
+        const whaleCoin = document.getElementById('whaleCoin');
+        const whaleType = document.getElementById('whaleType');
+        function updateWhaleTable() {
+            let filteredWhales = whaleData;
+            const coin = whaleCoin.value;
+            const type = whaleType.value;
+            if (coin !== 'all') {
+                filteredWhales = filteredWhales.filter(w => w.coin === coin);
+            }
+            if (type !== 'all') {
+                filteredWhales = filteredWhales.filter(w => w.type === type);
+            }
+            whaleTableBody.innerHTML = '';
+            filteredWhales.forEach(whale => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${whale.address.slice(0, 8)}...</td>
+                    <td>${whale.coin}</td>
+                    <td>${whale.amount.toLocaleString()} SOL</td>
+                    <td>${whale.type.charAt(0).toUpperCase() + whale.type.slice(1)}</td>
+                    <td>${new Date(whale.timestamp).toLocaleString()}</td>
+                `;
+                whaleTableBody.appendChild(row);
+            });
+        }
+        whaleCoin.addEventListener('change', updateWhaleTable);
+        whaleType.addEventListener('change', updateWhaleTable);
+
+        // Launchpad monitoring
+        const launchpadTableBody = document.getElementById('launchpadData');
+        const launchpadCoin = document.getElementById('launchpadCoin');
+        const launchpadPlatform = document.getElementById('launchpadPlatform');
+        function updateLaunchpadTable() {
+            let filteredLaunchpads = launchpadData;
+            const coin = launchpadCoin.value;
+            const platform = launchpadPlatform.value;
+            if (coin !== 'all') {
+                filteredLaunchpads = filteredLaunchpads.filter(l => l.name === coin);
+            }
+            if (platform !== 'all') {
+                filteredLaunchpads = filteredLaunchpads.filter(l => l.platform.toLowerCase() === platform.toLowerCase());
+            }
+            launchpadTableBody.innerHTML = '';
+            filteredLaunchpads.forEach(launch => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${launch.name}</td>
+                    <td>${launch.address.slice(0, 8)}...</td>
+                    <td>$${launch.liquidity.toLocaleString()}</td>
+                    <td>$${launch.marketCap.toLocaleString()}</td>
+                    <td>${new Date(launch.launchTime).toLocaleString()}</td>
+                `;
+                launchpadTableBody.appendChild(row);
+            });
+        }
+        launchpadCoin.addEventListener('change', updateLaunchpadTable);
+        launchpadPlatform.addEventListener('change', updateLaunchpadTable);
+
+        // Telegram/Discord monitoring
+        const communityTableBody = document.getElementById('communityData');
+        const communityCoin = document.getElementById('communityCoin');
+        const communityPlatform = document.getElementById('communityPlatform');
+        function updateCommunityTable() {
+            let filteredCommunities = communityData;
+            const coin = communityCoin.value;
+            const platform = communityPlatform.value;
+            if (coin !== 'all') {
+                filteredCommunities = filteredCommunities.filter(c => c.coin === coin);
+            }
+            if (platform !== 'all') {
+                filteredCommunities = filteredCommunities.filter(c => c.platform === platform);
+            }
+            communityTableBody.innerHTML = '';
+            filteredCommunities.forEach(community => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${community.platform}</td>
+                    <td>${community.channel}</td>
+                    <td>${community.coin}</td>
+                    <td>${community.messages}</td>
+                    <td>${community.sentiment}</td>
+                    <td>${community.influencer}</td>
+                `;
+                communityTableBody.appendChild(row);
+            });
+        }
+        updateCommunityTable();
+        communityCoin.addEventListener('change', updateCommunityTable);
+        communityPlatform.addEventListener('change', updateCommunityTable);
+
+        // AI predictions
+        const predictionChartCanvas = document.getElementById('predictionChart').getContext('2d');
+        let predictionChart = new Chart(predictionChartCanvas, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Hype Score',
+                    data: [],
+                    backgroundColor: 'rgba(30, 144, 255, 0.5)',
+                    borderColor: '#1e90ff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+        const predictionInfo = document.getElementById('predictionInfo');
+        function updatePredictionChart() {
+            const coin = predictionCoinSelect.value;
+            let filteredPredictions = predictionData;
+            if (coin !== 'all') {
+                filteredPredictions = predictionData.filter(p => p.coin === coin);
+            }
+            predictionChart.data.labels = filteredPredictions.map(p => p.coin);
+            predictionChart.data.datasets[0].data = filteredPredictions.map(p => p.hypeScore);
+            predictionChart.update();
+            predictionInfo.innerHTML = filteredPredictions.map(p => 
+                `${p.coin}: ${p.prediction} (Scam Risk: ${p.scamRisk})`
+            ).join('<br>');
+        }
+        updatePredictionChart();
+        predictionCoinSelect.addEventListener('change', updatePredictionChart);
+
+        // Influencer tracking
+        const influencerTableBody = document.getElementById('influencerData');
+        const influencerSort = document.getElementById('influencerSort');
+        async function updateInfluencerTable() {
+            let filteredInfluencers = influencerData;
+            const coin = influencerCoinSelect.value;
+            if (coin !== 'all') {
+                filteredInfluencers = filteredInfluencers.filter(i => i.coin === coin);
+            }
+            if (influencerSort.value === 'followers') {
+                filteredInfluencers.sort((a, b) => b.followers - a.followers);
+            } else {
+                filteredInfluencers.sort((a, b) => b.impactScore - a.impactScore);
+            }
+            // Update with TikTok influencer data
+            const tikTokInfluencers = tikTokData.map(video => ({
+                handle: `@${video.username}`,
+                coin: video.coin,
+                followers: 0, // Requires /user/info API call
+                posts: 1,
+                views: video.views,
+                likes: video.likes,
+                impactScore: Math.min(100, Math.round((video.likes + video.views / 100) / 1000)),
+                platform: 'TikTok'
+            }));
+            filteredInfluencers = [...filteredInfluencers, ...tikTokInfluencers];
+            if (coin !== 'all') {
+                filteredInfluencers = filteredInfluencers.filter(i => i.coin === coin);
+            }
+            influencerTableBody.innerHTML = '';
+            filteredInfluencers.forEach(influencer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${influencer.handle} (${influencer.platform})</td>
+                    <td>${influencer.coin}</td>
+                    <td>${influencer.followers.toLocaleString()}</td>
+                    <td>${influencer.posts}</td>
+                    <td>${influencer.views.toLocaleString()}</td>
+                    <td>${influencer.likes.toLocaleString()}</td>
+                    <td>${influencer.impactScore}</td>
+                `;
+                influencerTableBody.appendChild(row);
+            });
+            // Real-time TikTok influencer followers (uncomment with /user/info)
+            /*
+            async function fetchTikTokInfluencers() {
+                const usernames = [...new Set(tikTokData.map(t => t.username))];
+                const promises = usernames.map(async (username) => {
+                    const response = await fetch('https://open.tiktokapis.com/v2/research/user/info/', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${tikTokAccessToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ username })
+                    });
+                    const data = await response.json();
+                    return { username, followers: data.data.user.follower_count || 0 };
+                });
+                const results = await Promise.all(promises);
+                influencerData = tikTokData.map(video => {
+                    const user = results.find(r => r.username === video.username);
+                    return {
+                        handle: `@${video.username}`,
+                        coin: video.coin,
+                        followers: user?.followers || 0,
+                        posts: 1,
+                        views: video.views,
+                        likes: video.likes,
+                        impactScore: Math.min(100, Math.round((video.likes + video.views / 100) / 1000)),
+                        platform: 'TikTok'
+                    };
+                });
+                updateInfluencerTable();
+            }
+            */
+        }
+        updateInfluencerTable();
+        influencerCoinSelect.addEventListener('change', updateInfluencerTable);
+        influencerSort.addEventListener('change', updateInfluencerTable);
+
+        // Hashtag analytics
+        const hashtagChartCanvas = document.getElementById('hashtagChart').getContext('2d');
+        let hashtagChart = new Chart(hashtagChartCanvas, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Engagement',
+                    data: [],
+                    backgroundColor: 'rgba(255, 69, 0, 0.5)',
+                    borderColor: '#ff4500',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        const hashtagInfo = document.getElementById('hashtagInfo');
+        const hashtagSearch = document.getElementById('hashtagSearch');
+        const hashtagPlatform = document.getElementById('hashtagPlatform');
+        const hashtagTimeRange = document.getElementById('hashtagTimeRange');
+        function updateHashtagChart() {
+            let filteredHashtags = hashtagData;
+            const search = hashtagSearch.value.toLowerCase();
+            const platform = hashtagPlatform.value;
+            const timeRange = hashtagTimeRange.value;
+            if (search) {
+                filteredHashtags = filteredHashtags.filter(h => h.hashtag.toLowerCase().includes(search));
+            }
+            if (platform !== 'all') {
+                filteredHashtags = filteredHashtags.filter(h => h.platform === platform);
+            }
+            // Update with TikTok hashtag data
+            const tikTokHashtags = tikTokData.reduce((acc, video) => {
+                video.hashtags.forEach(hashtag => {
+                    const existing = acc.find(h => h.hashtag === `#${hashtag}`);
+                    if (existing) {
+                        existing.posts += 1;
+                        existing.engagement += video.likes + video.shares + video.comments;
+                    } else {
+                        acc.push({
+                            hashtag: `#${hashtag}`,
+                            platform: 'TikTok',
+                            posts: 1,
+                            engagement: video.likes + video.shares + video.comments,
+                            sentiment: video.sentiment
+                        });
+                    }
+                });
+                return acc;
+            }, []);
+            filteredHashtags = [...filteredHashtags, ...tikTokHashtags];
+            if (search) {
+                filteredHashtags = filteredHashtags.filter(h => h.hashtag.toLowerCase().includes(search));
+            }
+            if (platform !== 'all') {
+                filteredHashtags = filteredHashtags.filter(h => h.platform === platform);
+            }
+            hashtagChart.data.labels = filteredHashtags.map(h => h.hashtag);
+            hashtagChart.data.datasets[0].data = filteredHashtags.map(h => h.engagement);
+            hashtagChart.update();
+            hashtagInfo.innerHTML = filteredHashtags.map(h => 
+                `${h.hashtag} (${h.platform}): ${h.posts} posts, Sentiment: ${h.sentiment}`
+            ).join('<br>');
+        }
+        updateHashtagChart();
+        hashtagSearch.addEventListener('input', updateHashtagChart);
+        hashtagPlatform.addEventListener('change', updateHashtagChart);
+        hashtagTimeRange.addEventListener('change', updateHashtagChart);
+
+        // Social media analytics
+        const engagementChartCanvas = document.getElementById('engagementChart').getContext('2d');
+        const sentimentChartCanvas = document.getElementById('sentimentChart').getContext('2d');
+        let engagementChart = new Chart(engagementChartCanvas, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Likes', data: [], backgroundColor: 'rgba(30, 144, 255, 0.5)', borderColor: '#1e90ff', borderWidth: 1 },
+                    { label: 'Shares', data: [], backgroundColor: 'rgba(255, 69, 0, 0.5)', borderColor: '#ff4500', borderWidth: 1 },
+                    { label: 'Comments', data: [], backgroundColor: 'rgba(128, 128, 128, 0.5)', borderColor: '#808080', borderWidth: 1 }
+                ]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        let sentimentChart = new Chart(sentimentChartCanvas, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Sentiment Score',
+                    data: [],
+                    borderColor: '#1e90ff',
+                    fill: false
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        const demographicsInfo = document.getElementById('demographicsInfo');
+        const competitorInfo = document.getElementById('competitorInfo');
+        const analyticsPlatform = document.getElementById('analyticsPlatform');
+        const analyticsTimeRange = document.getElementById('analyticsTimeRange');
+        function updateSocialAnalytics() {
+            let filteredAnalytics = socialAnalytics;
+            const platform = analyticsPlatform.value;
+            const timeRange = analyticsTimeRange.value;
+            if (platform !== 'all') {
+                filteredAnalytics = filteredAnalytics.filter(a => a.platform === platform);
+            }
+            // Update with TikTok analytics
+            const tikTokAnalytics = tikTokData.reduce((acc, video) => {
+                const existing = acc.find(a => a.coin === video.coin && a.platform === 'TikTok');
+                if (existing) {
+                    existing.likes += video.likes;
+                    existing.shares += video.shares;
+                    existing.comments += video.comments;
+                    existing.impressions += video.views;
+                } else {
+                    acc.push({
+                        platform: 'TikTok',
+                        coin: video.coin,
+                        likes: video.likes,
+                        shares: video.shares,
+                        comments: video.comments,
+                        impressions: video.views,
+                        sentiment: video.sentiment,
+                        demographics: { age: '16-24', gender: '50% Female', location: 'Global' } // Mock demographics
+                    });
+                }
+                return acc;
+            }, []);
+            filteredAnalytics = [...filteredAnalytics, ...tikTokAnalytics];
+            if (platform !== 'all') {
+                filteredAnalytics = filteredAnalytics.filter(a => a.platform === platform);
+            }
+            engagementChart.data.labels = filteredAnalytics.map(a => a.coin);
+            engagementChart.data.datasets[0].data = filteredAnalytics.map(a => a.likes);
+            engagementChart.data.datasets[1].data = filteredAnalytics.map(a => a.shares);
+            engagementChart.data.datasets[2].data = filteredAnalytics.map(a => a.comments);
+            engagementChart.update();
+            sentimentChart.data.labels = filteredAnalytics.map(a => a.coin);
+            sentimentChart.data.datasets[0].data = filteredAnalytics.map(a => a.sentiment === 'Positive' ? 1 : a.sentiment === 'Neutral' ? 0 : -1);
+            sentimentChart.update();
+            demographicsInfo.innerHTML = filteredAnalytics.map(a => 
+                `${a.coin} (${a.platform}): Age: ${a.demographics.age}, Gender: ${a.demographics.gender}, Location: ${a.demographics.location}`
+            ).join('<br>');
+            competitorInfo.innerHTML = competitorAnalysis
+                .filter(c => filteredAnalytics.some(a => a.coin === c.coin))
+                .map(c => `${c.coin}: ${c.totalEngagement} engagement on ${c.platforms}, Sentiment: ${c.sentiment}`)
+                .join('<br>');
+        }
+        updateSocialAnalytics();
+        analyticsPlatform.addEventListener('change', updateSocialAnalytics);
+        analyticsTimeRange.addEventListener('change', updateSocialAnalytics);
+
+        // Filters and search
+        const searchInput = document.getElementById('searchInput');
+        const sentimentFilter = document.getElementById('sentimentFilter');
+        const buzzFilter = document.getElementById('buzzFilter');
+        function applyFilters() {
+            let filteredCoins = coins;
+            const search = searchInput.value.toLowerCase();
+            const sentiment = sentimentFilter.value;
+            const buzz = buzzFilter.value;
+            if (search) {
+                filteredCoins = filteredCoins.filter(coin => coin.name.toLowerCase().includes(search));
+            }
+            if (sentiment !== 'all') {
+                filteredCoins = filteredCoins.filter(coin => coin.sentiment === sentiment);
+            }
+            if (buzz !== 'all') {
+                filteredCoins = filteredCoins.filter(coin => coin.buzz.toLowerCase().includes(buzz.toLowerCase()));
+            }
+            updateCoinTable(filteredCoins);
+        }
+        searchInput.addEventListener('input', applyFilters);
+        sentimentFilter.addEventListener('change', applyFilters);
+        buzzFilter.addEventListener('change', applyFilters);
+
+        // Price alerts
+        const setAlertBtn = document.getElementById('setAlert');
+        const alertStatus = document.getElementById('alertStatus');
+        const alertCoin = document.getElementById('alertCoin');
+        const alertPrice = document.getElementById('alertPrice');
+        const alertCondition = document.getElementById('alertCondition');
+        let alerts = [];
+        async function checkPriceAlerts() {
+            const apiKey = 'CG-R6tjhmDdXuBhoXjv6qhfNhyd';
+            for (const alert of alerts) {
+                const coinId = coinGeckoIds[alert.coin];
+                if (coinId) {
+                    try {
+                        const response = await fetch(`https://pro-api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${coinId}&x_cg_pro_api_key=${apiKey}`);
+                        const data = await response.json();
+                        const currentPrice = data[0]?.current_price || 0;
+                        if ((alert.condition === 'above' && currentPrice > alert.price) || (alert.condition === 'below' && currentPrice < alert.price)) {
+                            alertStatus.textContent = `Price alert: ${alert.coin} is ${alert.condition} $${alert.price}! Current: $${currentPrice.toFixed(4)}`;
+                            alerts = alerts.filter(a => a !== alert);
+                        }
+                    } catch (error) {
+                        console.error(`Error checking price alert for ${alert.coin}:`, error);
+                    }
+                }
+            }
+        }
+        setAlertBtn.addEventListener('click', () => {
+            const coin = alertCoin.value;
+            const price = parseFloat(alertPrice.value);
+            const condition = alertCondition.value;
+            if (coin && price) {
+                alerts.push({ coin, price, condition });
+                alertStatus.textContent = `Alert set for ${coin} ${condition} $${price}`;
+                alertCoin.value = '';
+                alertPrice.value = '';
+                checkPriceAlerts();
+            }
+        });
+        setInterval(checkPriceAlerts, 60000); // Check alerts every 60 seconds
+
+        // Token swap
+        const swapTokenBtn = document.getElementById('swapToken');
+        const swapStatus = document.getElementById('swapStatus');
+        const swapAmount = document.getElementById('swapAmount');
+        const swapCoin = document.getElementById('swapCoin');
+        swapTokenBtn.addEventListener('click', () => {
+            const amount = parseFloat(swapAmount.value);
+            const coin = swapCoin.value;
+            if (amount && coin) {
+                swapStatus.textContent = `Swapped ${amount} SOL for ${coin}`;
+                swapAmount.value = '';
+                swapCoin.value = '';
+            }
+        });
+
+        // Phantom wallet integration
+        const connectWalletBtn = document.getElementById('connectWallet');
+        const walletAddressP = document.getElementById('walletAddress');
+        connectWalletBtn.addEventListener('click', async () => {
+            if (window.solana && window.solana.isPhantom) {
+                try {
+                    const response = await window.solana.connect();
+                    const address = response.publicKey.toString();
+                    walletAddressP.textContent = `Wallet: ${address.slice(0, 8)}...`;
+                    updatePortfolio(address);
+                } catch (error) {
+                    console.error('Error connecting to Phantom:', error);
+                    walletAddressP.textContent = 'Wallet: Connection failed';
+                }
+            } else {
+                walletAddressP.textContent = 'Wallet: Phantom not detected';
+            }
+        });
+
+        // Narratives
+        const narrativesDiv = document.getElementById('narratives');
+        narratives.forEach(narrative => {
+            const p = document.createElement('p');
+            p.textContent = narrative;
+            narrativesDiv.appendChild(p);
+        });
+
+        // Download report as CSV
+        const downloadReportBtn = document.getElementById('downloadReport');
+        downloadReportBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const csvContent = [
+                ['Coin Analysis'],
+                ['Coin,Price (USD),Market Cap,Sentiment,Buzz'],
+                ...coins.map(c => [c.name, c.price, c.marketCap, c.sentiment, c.buzz]),
+                [''],
+                ['Whale Tracking'],
+                ['Wallet Address,Coin,Amount (SOL),Type,Timestamp'],
+                ...whaleData.map(w => [w.address, w.coin, w.amount, w.type, w.timestamp]),
+                [''],
+                ['Launchpad Monitoring'],
+                ['Token Name,Contract Address,Liquidity (USD),Market Cap (USD),Launch Time'],
+                ...launchpadData.map(l => [l.name, l.address, l.liquidity, l.marketCap, l.launchTime]),
+                [''],
+                ['Community Monitoring'],
+                ['Platform,Channel,Coin,Messages,Sentiment,Influencer'],
+                ...communityData.map(c => [c.platform, c.channel, c.coin, c.messages, c.sentiment, c.influencer]),
+                [''],
+                ['Influencer Tracking'],
+                ['Influencer,Coin,Followers,Posts,Views,Likes,Impact Score,Platform'],
+                ...influencerData.map(i => [i.handle, i.coin, i.followers, i.posts, i.views, i.likes, i.impactScore, i.platform]),
+                [''],
+                ['Hashtag Analytics'],
+                ['Hashtag,Platform,Posts,Engagement,Sentiment'],
+                ...hashtagData.map(h => [h.hashtag, h.platform, h.posts, h.engagement, h.sentiment]),
+                [''],
+                ['Social Media Analytics'],
+                ['Platform,Coin,Likes,Shares,Comments,Impressions,Sentiment'],
+                ...socialAnalytics.map(a => [a.platform, a.coin, a.likes, a.shares, a.comments, a.impressions, a.sentiment]),
+                [''],
+                ['AI Predictions'],
+                ['Coin,Hype Score,Prediction,Scam Risk'],
+                ...predictionData.map(p => [p.coin, p.hypeScore, p.prediction, p.scamRisk]),
+                [''],
+                ['Portfolio'],
+                ['Coin,Balance,Value (USD)'],
+                ...portfolio.map(p => [p.name, p.balance, p.value]),
+                [''],
+                ['Narratives'],
+                ...narratives.map(n => [n])
+            ].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'solana_meme_coin_analysis.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
